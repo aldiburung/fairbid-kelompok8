@@ -45,4 +45,28 @@ class NotificationController extends Controller
 
         return redirect()->route('notifications.index');
     }
+
+    public function destroy(Request $request, Notification $notification): RedirectResponse
+    {
+        abort_unless(
+            (string) $notification->user_id === (string) $request->user()->user_id,
+            403,
+        );
+
+        $notification->delete();
+
+        return redirect()->route('notifications.index')
+            ->with('success', 'Notifikasi dihapus.');
+    }
+
+    public function destroyRead(Request $request): RedirectResponse
+    {
+        Notification::query()
+            ->where('user_id', $request->user()->user_id)
+            ->where('is_read', true)
+            ->delete();
+
+        return redirect()->route('notifications.index')
+            ->with('success', 'Notifikasi dihapus.');
+    }
 }
