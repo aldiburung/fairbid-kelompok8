@@ -82,6 +82,7 @@
                             $userName = $user->tipe_akun === 'PERSONAL'
                                 ? $user->personalProfile?->nama_lengkap
                                 : $user->businessProfile?->nama_usaha;
+                            $userName = $userName ?: $user->email;
                         @endphp
                         <a class="nav-link" href="{{ route('auctions.create') }}">Jual</a>
                         <a class="nav-link" href="{{ route('account.profile') }}">Profil</a>
@@ -101,7 +102,7 @@
                             <a class="nav-link" href="{{ route('admin.verifikasi.index') }}">Admin</a>
                             <a class="nav-link" href="{{ route('admin.audit-log.index') }}">Audit Log</a>
                         @endif
-                        <span class="navbar-text text-white">{{ $userName ?: $user->email }}</span>
+                        <span class="navbar-text text-white">{{ $userName }}</span>
                         <form action="{{ route('logout') }}" method="POST" class="ms-lg-2">
                             @csrf
                             <button type="submit" class="btn btn-outline-light">Keluar</button>

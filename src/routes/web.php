@@ -55,6 +55,10 @@ Route::middleware('auth')->group(function () {
     Route::post('/akun/verifikasi', [ProfileController::class, 'resubmit'])->name('account.verification.resubmit');
     Route::get('/akun/lelang-saya', [AccountController::class, 'lelangSaya'])->name('account.lelang-saya');
     Route::get('/notifikasi', [NotificationController::class, 'index'])->name('notifications.index');
+    Route::delete('/notifikasi/terbaca', [NotificationController::class, 'destroyRead'])
+        ->name('notifications.destroy-read');
+    Route::delete('/notifikasi/{notification}', [NotificationController::class, 'destroy'])
+        ->name('notifications.destroy');
     Route::post('/notifikasi/{notification}/baca', [NotificationController::class, 'markRead'])
         ->name('notifications.read');
     Route::post('/notifikasi/baca-semua', [NotificationController::class, 'markAllRead'])
