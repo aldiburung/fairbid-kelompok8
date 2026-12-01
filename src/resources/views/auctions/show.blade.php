@@ -46,7 +46,7 @@
                     @if ($auction->status === 'SELESAI')
                         <div class="alert alert-success">
                             Lelang berakhir. Harga akhir Rp{{ number_format((float) $auction->winningBid?->amount, 0, ',', '.') }}.
-                            @if (($isWinner || $isSeller) && $auctionTransaction)
+                            @if (auth()->user()?->peran !== 'ADMIN' && ($isWinner || $isSeller) && $auctionTransaction)
                                 <a href="{{ route('transactions.show', $auctionTransaction) }}" class="alert-link">Lihat transaksi</a>
                             @endif
                         </div>
@@ -89,6 +89,9 @@
                             {{ $errors->first('auction') ?: $errors->first('status_verifikasi') }}
                         </div>
                     @endif
+                    @if (auth()->user()?->peran === 'ADMIN')
+                        <p class="small text-secondary mb-4">Anda masuk sebagai admin (hanya melihat)</p>
+                    @else
                     @if ($isSeller && in_array($auction->status, ['DRAFT', 'TERJADWAL', 'AKTIF'], true) && ! $hasValidBids)
                         <form
                             action="{{ route('auctions.cancel', $auction) }}"
@@ -176,6 +179,7 @@
                                 <button type="submit" class="btn btn-orange w-100 fw-semibold">Ikut lelang dan bayar UJL</button>
                             </form>
                         @endif
+                    @endif
                     @endif
 
                     <h2 class="h5 fw-bold text-fairbid">Deskripsi</h2>

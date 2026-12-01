@@ -79,15 +79,24 @@
                     @auth
                         @php
                             $user = auth()->user();
-                            $userName = $user->tipe_akun === 'PERSONAL'
-                                ? $user->personalProfile?->nama_lengkap
-                                : $user->businessProfile?->nama_usaha;
-                            $userName = $userName ?: $user->email;
+                            $userName = $user->email;
+                            if ($user->peran !== 'ADMIN') {
+                                $userName = $user->tipe_akun === 'PERSONAL'
+                                    ? $user->personalProfile?->nama_lengkap
+                                    : $user->businessProfile?->nama_usaha;
+                                $userName = $userName ?: $user->email;
+                            }
                         @endphp
-                        <a class="nav-link" href="{{ route('auctions.create') }}">Jual</a>
-                        <a class="nav-link" href="{{ route('account.profile') }}">Profil</a>
-                        <a class="nav-link" href="{{ route('account.lelang-saya') }}">Lelang Saya</a>
-                        <a class="nav-link" href="{{ route('transactions.index') }}">Transaksi</a>
+                        @if ($user->peran === 'ADMIN')
+                            <a class="nav-link" href="{{ route('admin.lelang.index') }}">Moderasi Lelang</a>
+                            <a class="nav-link" href="{{ route('admin.verifikasi.index') }}">Verifikasi</a>
+                            <a class="nav-link" href="{{ route('admin.audit-log.index') }}">Audit Log</a>
+                        @else
+                            <a class="nav-link" href="{{ route('auctions.create') }}">Jual</a>
+                            <a class="nav-link" href="{{ route('account.profile') }}">Profil</a>
+                            <a class="nav-link" href="{{ route('account.lelang-saya') }}">Lelang Saya</a>
+                            <a class="nav-link" href="{{ route('transactions.index') }}">Transaksi</a>
+                        @endif
                         @php
                             $unreadNotifications = $user->notifications()->where('is_read', false)->count();
                         @endphp
@@ -97,11 +106,6 @@
                                 <span class="badge rounded-pill bg-warning text-dark">{{ $unreadNotifications }}</span>
                             @endif
                         </a>
-                        @if ($user->peran === 'ADMIN')
-                            <a class="nav-link" href="{{ route('admin.lelang.index') }}">Moderasi Lelang</a>
-                            <a class="nav-link" href="{{ route('admin.verifikasi.index') }}">Admin</a>
-                            <a class="nav-link" href="{{ route('admin.audit-log.index') }}">Audit Log</a>
-                        @endif
                         <span class="navbar-text text-white">{{ $userName }}</span>
                         <form action="{{ route('logout') }}" method="POST" class="ms-lg-2">
                             @csrf
